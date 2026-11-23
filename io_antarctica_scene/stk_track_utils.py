@@ -115,6 +115,7 @@ class ItemsExporter:
             h,p,r    = map(lambda i: "%.2f"%i, [rz,rx,ry])
             x,y,z    = map(lambda i: "%.2f"%i, obj.location)
             drop     = stk_utils.getObjectProperty(obj, "dropitem", "true").lower()
+            if_condition = stk_utils.getObjectProperty(obj, "if", "")
             # Swap y and z axis to have the same coordinate system used in game.
             s        = "%s id=\"%s\" x=\"%s\" y=\"%s\" z=\"%s\"" % (item_type, obj.name, x, z, y)
             if h and h!="0.00": s = "%s h=\"%s\""%(s, h)
@@ -123,10 +124,16 @@ class ItemsExporter:
                 if p and p!="0.00": s="%s p=\"%s\""%(s, p)
                 if r and r!="0.00": s="%s r=\"%s\""%(s, r)
                 s="%s drop=\"false\""%s
-            if is_ctf:
-                f.write("  <%s ctf=\"%s\"/>\n" % (s, stk_utils.getObjectProperty(obj, "ctf_only", "false").lower()))
+            
+            if len(if_condition) > 0 and is_ctf:
+                f.write("  <%s ctf=\"%s\" if=\"%s\"/>\n" % (s, stk_utils.getObjectProperty(obj, "ctf_only", "false").lower()), if_condition)
             else:
-                f.write("  <%s />\n" % s)
+                if len(if_condition) > 0:
+                    f.write("  <%s if=\"%s\"/>\n" % (s, if_condition))
+                elif is_ctf:
+                    f.write("  <%s ctf=\"%s\"/>\n" % (s, stk_utils.getObjectProperty(obj, "ctf_only", "false").lower()))
+                else:
+                    f.write("  <%s/>\n" % s)
 
 # ------------------------------------------------------------------------------
 class ParticleEmitterExporter:
@@ -160,6 +167,9 @@ class ParticleEmitterExporter:
 
                 if stk_utils.getObjectProperty(obj, "auto_emit", 'true') == 'false':
                     flags.append('auto_emit="%s"' % stk_utils.getObjectProperty(obj, "auto_emit", 'true'))
+
+                if stk_utils.getObjectProperty(obj, "if", "") != "":
+                    flags.append('if="%s"' % stk_utils.getObjectProperty(obj, "if", ""))
 
                 f.write('  <particle-emitter kind="%s" id=\"%s\" %s %s>\n' %\
                         (stk_utils.getObjectProperty(obj, "kind", 0), obj.name, originXYZ, ' '.join(flags)))
@@ -275,13 +285,16 @@ class SoundEmitterExporter:
                 if len(stk_utils.getObjectProperty(obj, "sfx_conditions", "")) > 0:
                     conditions_string = ' conditions="' + stk_utils.getObjectProperty(obj, "sfx_conditions", "") + '"'
 
+                condition_if = ""
+                if stk_utils.getObjectProperty(obj, "if", "") != "":
+                    condition_if = ' if="' + stk_utils.getObjectProperty(obj, "if", "")+ '"'
 
-                f.write('  <object type="sfx-emitter" id=\"%s\" sound="%s" rolloff="%.3f" volume="%s" max_dist="%.1f" %s%s%s>\n' %\
+                f.write('  <object type="sfx-emitter" id=\"%s\" sound="%s" rolloff="%.3f" volume="%s" max_dist="%.1f" %s%s%s%s>\n' %\
                         (obj.name,
                          stk_utils.getObjectProperty(obj, "sfx_filename", "some_sound.ogg"),
                          stk_utils.getObjectProperty(obj, "sfx_rolloff", 0.05),
                          stk_utils.getObjectProperty(obj, "sfx_volume", 0),
-                         stk_utils.getObjectProperty(obj, "sfx_max_dist", 500.0), originXYZ, play_near_string, conditions_string))
+                         stk_utils.getObjectProperty(obj, "sfx_max_dist", 500.0), originXYZ, play_near_string, conditions_string, condition_if))
 
                 if obj.animation_data and obj.animation_data.action and obj.animation_data.action.fcurves and len(obj.animation_data.action.fcurves) > 0:
                     stk_track.writeIPO(self, f, obj.animation_data)
