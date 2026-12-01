@@ -63,8 +63,7 @@ class STK_initial(node):
     # Node initialization
     def init(self, context):
         # Create the output
-        self.del_node_output("List")
-        self.node_output('NodeSocketString', 'List', 'liste', "")
+        self.node_output('NodeSocketString', "output_0", "", "")
 
     def draw_buttons(self, context, layout):
         # Create buttons
