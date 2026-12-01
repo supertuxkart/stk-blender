@@ -14,6 +14,7 @@ from .node.debug import (direct_run)
 from .node.init import (cli, init_stk)
 from .node.run import (runner, preview_cmd)
 from .node.mode import (demo, game_mode)
+from .node.option import (graphic)
 
 classes = (
     node_editor.STKeditor,
@@ -30,6 +31,7 @@ classes = (
     demo.STK_demo,
     direct_run.STK_direct_run,
     game_mode.STK_game_mode,
+    graphic.STK_graphic,
 )
 
 def add_stk_node_menu(self, context):

@@ -3,6 +3,7 @@ from ..node.debug import (direct_run)
 from ..node.init import (cli, init_stk)
 from ..node.run import (runner, preview_cmd)
 from ..node.mode import (demo, game_mode)
+from ..node.option import (graphic)
 
 
 class STKmenu(bpy.types.Menu):
@@ -24,3 +25,7 @@ class STKmenu(bpy.types.Menu):
         layout.separator()
         layout.label(text="Debug")
         layout.operator("node.add_node", text=preview_cmd.STK_preview_cmd.bl_label).type = preview_cmd.STK_preview_cmd.bl_idname
+        layout.separator()
+        layout.label(text="Options")
+        layout.operator("node.add_node", text=graphic.STK_graphic.bl_label).type = graphic.STK_graphic.bl_idname
+        layout.separator()
