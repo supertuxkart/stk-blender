@@ -539,7 +539,7 @@ def exportKart(self, path):
 
     kart_type = 'medium'
     if 'karttype' in bpy.context.scene:
-        if export_version != 4 and bpy.context.scene['karttype'] == "medium-h":
+        if export_version < 4 and bpy.context.scene['karttype'] == "medium-h":
             kart_type = 'medium'
         else:
             kart_type = bpy.context.scene['karttype']
