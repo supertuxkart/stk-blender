@@ -449,20 +449,14 @@ def searchMaterialForImage(material, uv_num):
                 child = shader_node.inputs['Base Color'].links[0].from_node
                 if type(child) is bpy.types.ShaderNodeTexImage and uv_num == 1:
                     image_name = os.path.basename(bpy.path.abspath(child.image.filepath))
-                elif type(child) is bpy.types.ShaderNodeMixRGB:  # blender < 3.4
-                    uvOne = child.inputs['Color1'].links[0].from_node if child.inputs['Color1'].is_linked else None
-                    uvTwo = child.inputs['Color2'].links[0].from_node if child.inputs['Color2'].is_linked else None
-                    if type(uvOne) is bpy.types.ShaderNodeTexImage and uv_num == 1:
-                        image_name = bpy.path.basename(uvOne.image.filepath)
-                    else:
-                        if type(uvTwo) is bpy.types.ShaderNodeTexImage and uv_num == 2:
-                            image_name = bpy.path.basename(uvTwo.image.filepath)
-                        else:
-                            image_name = ""
-                elif type(child) is bpy.types.ShaderNodeMix:  # blender >= 3.4
-                    if child.data_type == 'RGBA':
-                        uvOne = child.inputs[6].links[0].from_node if child.inputs[6].is_linked else None
-                        uvTwo = child.inputs[7].links[0].from_node if child.inputs[7].is_linked else None
+                elif type(child) is bpy.types.ShaderNodeMixRGB or type(child) is bpy.types.ShaderNodeMix: 
+                    if bpy.app.version < (3, 4, 0):  # blender < 3.4
+                        uvOne = child.inputs['Color1'].links[0].from_node if child.inputs['Color1'].is_linked else None
+                        uvTwo = child.inputs['Color2'].links[0].from_node if child.inputs['Color2'].is_linked else None
+                    else:  # blender >= 3.4
+                        if child.data_type == 'RGBA':
+                            uvOne = child.inputs[6].links[0].from_node if child.inputs[6].is_linked else None
+                            uvTwo = child.inputs[7].links[0].from_node if child.inputs[7].is_linked else None
                     if type(uvOne) is bpy.types.ShaderNodeTexImage and uv_num == 1:
                         image_name = bpy.path.basename(uvOne.image.filepath)
                     else:

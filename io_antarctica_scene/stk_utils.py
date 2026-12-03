@@ -181,11 +181,12 @@ def hideTransientObjects():
         obj.hide_set(True)
     hidden_object_list.clear()
 
-def searchNodeTreeForImage(node_tree, uv_num):
+def searchNodeTreeForImage(material, uv_num):
     # Check if there is a node tree
     # If so, search the STK shader node for an image
-    if node_tree is not None:
+    if material is not None:
         try:
+            node_tree = material.node_tree
             image_name = ""
             shader_node = next((n for n in node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)  # check node shader by type not by name
             if shader_node.inputs['Base Color'].is_linked:
@@ -193,9 +194,14 @@ def searchNodeTreeForImage(node_tree, uv_num):
                 child = shader_node.inputs['Base Color'].links[0].from_node
                 if type(child) is bpy.types.ShaderNodeTexImage and uv_num == 1:
                     image_name = os.path.basename(bpy.path.abspath(child.image.filepath))
-                elif type(child) is bpy.types.ShaderNodeMixRGB:  # blender < 3.4
-                    uvOne = child.links['Color1'].from_node if child.links['Color1'].is_linked else None
-                    uvTwo = child.links['Color2'].from_node if child.links['Color2'].is_linked else None
+                elif type(child) is bpy.types.ShaderNodeMixRGB or type(child) is bpy.types.ShaderNodeMix:  
+                    if bpy.app.version < (3, 4, 0):  # blender < 3.4
+                        uvOne = child.inputs['Color1'].links[0].from_node if child.inputs['Color1'].is_linked else None
+                        uvTwo = child.inputs['Color2'].links[0].from_node if child.inputs['Color2'].is_linked else None
+                    else:  # blender >= 3.4
+                        if child.data_type == 'RGBA':
+                            uvOne = child.inputs[6].links[0].from_node if child.inputs[6].is_linked else None
+                            uvTwo = child.inputs[7].links[0].from_node if child.inputs[7].is_linked else None
                     if type(uvOne) is bpy.types.ShaderNodeTexImage and uv_num == 1:
                         image_name = bpy.path.basename(uvOne.image.filepath)
                     else:
@@ -203,21 +209,7 @@ def searchNodeTreeForImage(node_tree, uv_num):
                             image_name = bpy.path.basename(uvTwo.image.filepath)
                         else:
                             image_name = ""
-                elif type(child) is bpy.types.ShaderNodeMix:  # blender >= 3.4
-                    if child.data_type == 'RGBA':
-                        uvOne = child.links[6].from_node if child.links[6].is_linked else None
-                        uvTwo = child.links[7].from_node if child.links[7].is_linked else None
-                    if type(uvOne) is bpy.types.ShaderNodeTexImage and uv_num == 1:
-                        image_name = bpy.path.basename(uvOne.image.filepath)
-                    else:
-                        if type(uvTwo) is bpy.types.ShaderNodeTexImage and uv_num == 2:
-                            image_name = bpy.path.basename(uvTwo.image.filepath)
-                        else:
-                            image_name = ""
-            if image_name is not None:
-                return image_name
-            else:
-                return ""
+            return image_name
         except:
             return ""
     else:
