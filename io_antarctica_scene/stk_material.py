@@ -109,10 +109,14 @@ class ANTARCTICA_PT_properties(Panel, stk_panel.PanelBase):
                         row.label(text="Backing image: " + col.image.name)
                     elif type(col) is bpy.types.ShaderNodeVertexColor:
                         row.label(text="Backing image: (vertex color)")
-                    elif type(col) is bpy.types.ShaderNodeMixRGB:
+                    elif type(col) is bpy.types.ShaderNodeMixRGB or type(col) is bpy.types.ShaderNodeMix:
                         # Only the first image in a mix shader can be configured
                         try:
-                            uvOne = col.inputs['Color1'].links[0].from_node
+                            if bpy.app.version < (3, 4, 0):  # blender < 3.4
+                                uvOne = col.inputs['Color1'].links[0].from_node
+                            else:  # blender >= 3.4
+                                if col.data_type == 'RGBA':
+                                    uvOne = col.inputs[6].links[0].from_node
                             if type(uvOne) is bpy.types.ShaderNodeTexImage:
                                 row.label(text="Backing image: " + uvOne.image.name)
                             else:
@@ -300,31 +304,13 @@ def writeMaterialsFile(self, sPath):
                 for inp in root.inputs:
                     # Only certain inputs will be used from the shader, not all of them
                     # Managing colors / 3D
-                    if type(inp) is bpy.types.NodeSocketColor or type(inp) is bpy.types.NodeSocketVector and \
+                    if (type(inp) is bpy.types.NodeSocketColor or type(inp) is bpy.types.NodeSocketVector) and \
                     inp.name in used_inputs:
                         if inp.is_linked:
                             # Get the connected node
                             child = inp.links[0].from_node
                             if type(child) is bpy.types.ShaderNodeTexImage:
                                 sImage = child.image
-                            elif type(child) is bpy.types.ShaderNodeMixRGB:
-                                uvOne = child.inputs['Color1'].links[0].from_node
-                                uvTwo = child.inputs['Color2'].links[0].from_node
-                                if type(uvOne) is bpy.types.ShaderNodeTexImage:
-                                    sImage = uvOne.image
-                                # Use image specified in node tree only if not already specified
-                                # Switch shader to 'decal' only if not already specified
-                                if type(uvTwo) is bpy.types.ShaderNodeTexImage:
-                                    hasTwoUVs = True
-                                    if "uv-two-tex" in paramLine:
-                                        re.sub("uv-two-tex=\".*\"", "uv-two-tex=\"" + bpy.path.basename(uvTwo.image.filepath) + "\"", paramLine)
-                                    else:
-                                        paramLine += " uv-two-tex=\"" + bpy.path.basename(uvTwo.image.filepath) + "\""
-
-                                    if "shader" in paramLine:
-                                        re.sub("shader=\".*\"", "shader=\"decal\"")
-                                    else:
-                                        paramLine += " shader=\"decal\""
                             elif type(child) is bpy.types.ShaderNodeNormalMap:
                                 try:
                                     nmColor = child.inputs['Color'].links[0].from_node
@@ -337,6 +323,29 @@ def writeMaterialsFile(self, sPath):
                                 except:
                                     LogReport.warn(mat.name)
                                     LogReport.info("Normal map node has no input attached, skipping")
+                            elif type(child) is bpy.types.ShaderNodeMixRGB or type(child) is bpy.types.ShaderNodeMix:
+                                if bpy.app.version < (3, 4, 0):  # blender < 3.4
+                                    uvOne = child.inputs['Color1'].links[0].from_node if child.inputs['Color1'].is_linked else None
+                                    uvTwo = child.inputs['Color2'].links[0].from_node if child.inputs['Color2'].is_linked else None
+                                else:  # blender >= 3.4
+                                    if child.data_type == 'RGBA':
+                                        uvOne = child.inputs[6].links[0].from_node if child.inputs[6].is_linked else None
+                                        uvTwo = child.inputs[7].links[0].from_node if child.inputs[7].is_linked else None
+                                if type(uvOne) is bpy.types.ShaderNodeTexImage:
+                                    sImage = uvOne.image
+                                # Use image specified in node tree only if not already specified
+                                # Switch shader to 'decal' only if not already specified
+                                if type(uvTwo) is bpy.types.ShaderNodeTexImage:
+                                    hasTwoUVs = True
+                                    if "uv-two-tex" in paramLine:
+                                        re.sub("uv-two-tex=\".*\"", "uv-two-tex=\"" + bpy.path.basename(uvTwo.image.filepath) + "\"", paramLine)
+                                    else:
+                                        paramLine += " uv-two-tex=\"" + bpy.path.basename(uvTwo.image.filepath) + "\""
+
+                                    if "shader" in paramLine:
+                                        re.sub("shader=\".*\"", "shader=\"decal\"", paramLine)
+                                    else:
+                                        paramLine += " shader=\"decal\""
                             else:
                                 LogReport.warn(mat.name)
                                 LogReport.info("Texture node not found, skipping this input node")

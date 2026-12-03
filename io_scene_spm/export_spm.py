@@ -443,25 +443,28 @@ def searchMaterialForImage(material, uv_num):
         try:
             node_tree = material.node_tree
             image_name = ""
-            shader_node = node_tree.nodes['Principled BSDF']
+            shader_node = next((n for n in node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)  # check node shader by type not by name
             if shader_node.inputs['Base Color'].is_linked:
                 # Get the connected node
                 child = shader_node.inputs['Base Color'].links[0].from_node
                 if type(child) is bpy.types.ShaderNodeTexImage and uv_num == 1:
                     image_name = os.path.basename(bpy.path.abspath(child.image.filepath))
-                elif type(child) is bpy.types.ShaderNodeMixRGB:
-                    uvOne = child.inputs['Color1'].links[0].from_node
-                    uvTwo = child.inputs['Color2'].links[0].from_node
+                elif type(child) is bpy.types.ShaderNodeMixRGB or type(child) is bpy.types.ShaderNodeMix: 
+                    if bpy.app.version < (3, 4, 0):  # blender < 3.4
+                        uvOne = child.inputs['Color1'].links[0].from_node if child.inputs['Color1'].is_linked else None
+                        uvTwo = child.inputs['Color2'].links[0].from_node if child.inputs['Color2'].is_linked else None
+                    else:  # blender >= 3.4
+                        if child.data_type == 'RGBA':
+                            uvOne = child.inputs[6].links[0].from_node if child.inputs[6].is_linked else None
+                            uvTwo = child.inputs[7].links[0].from_node if child.inputs[7].is_linked else None
                     if type(uvOne) is bpy.types.ShaderNodeTexImage and uv_num == 1:
-                        image_name = os.path.basename(uvOne.image.filepath)
-                    elif type(uvTwo) is bpy.types.ShaderNodeTexImage and uv_num == 2:
-                        image_name = os.path.basename(uvTwo.image.filepath)
+                        image_name = bpy.path.basename(uvOne.image.filepath)
                     else:
-                        image_name = ""
-            if image_name is not None:
-                return image_name
-            else:
-                return ""
+                        if type(uvTwo) is bpy.types.ShaderNodeTexImage and uv_num == 2:
+                            image_name = bpy.path.basename(uvTwo.image.filepath)
+                        else:
+                            image_name = ""
+            return image_name
         except:
             return ""
     else:
@@ -567,7 +570,6 @@ def writeSPMFile(filename, spm_parameters={}):
                 texture_two = searchMaterialForImage(obj.material_slots[-1].material, 2)
             else:
                 texture_two = ""
-
             texture_cmp = ''.join([texture_one, texture_two])
             spm_vertices = []
             for li in f.loops:
