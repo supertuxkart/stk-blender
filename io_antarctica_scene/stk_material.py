@@ -109,27 +109,19 @@ class ANTARCTICA_PT_properties(Panel, stk_panel.PanelBase):
                         row.label(text="Backing image: " + col.image.name)
                     elif type(col) is bpy.types.ShaderNodeVertexColor:
                         row.label(text="Backing image: (vertex color)")
-                    elif type(col) is bpy.types.ShaderNodeMixRGB:  # blender < 3.4
+                    elif type(col) is bpy.types.ShaderNodeMixRGB or type(col) is bpy.types.ShaderNodeMix:
                         # Only the first image in a mix shader can be configured
                         try:
-                            uvOne = col.inputs['Color1'].links[0].from_node
+                            if bpy.app.version < (3, 4, 0):  # blender < 3.4
+                                uvOne = col.inputs['Color1'].links[0].from_node
+                            else:  # blender >= 3.4
+                                if col.data_type == 'RGBA':
+                                    uvOne = col.inputs[6].links[0].from_node
                             if type(uvOne) is bpy.types.ShaderNodeTexImage:
                                 row.label(text="Backing image: " + uvOne.image.name)
                             else:
                                 row.label(text="Backing image: (none)")
                         except:
-                            row.label(text="Backing image: (none)")
-                    elif type(col) is bpy.types.ShaderNodeMix:  # blender >= 3.4
-                        # Only the first image in a mix shader can be configured
-                        try:
-                            uvOne = None
-                            if col.data_type == 'RGBA':
-                                uvOne = col.inputs[6].links[0].from_node
-                            if type(uvOne) is bpy.types.ShaderNodeTexImage:
-                                row.label(text="Backing image: " + uvOne.image.name)
-                            else:
-                                row.label(text="Backing image: (none)")
-                        except IndexError:
                             row.label(text="Backing image: (none)")
                     else:
                         row.label(text="(Incompatible node detected)")
