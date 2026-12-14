@@ -59,8 +59,13 @@ class node(bpy.types.Node):
             for link in output.links:
                 if hasattr(link.to_node, "update"):
                     link.to_node.update()
-        if context and context.space_data:
-            context.space_data.node_tree.update()
 
     def update(self):
-        self.update_value_node(bpy.context)
+        if getattr(self, "_stk_updating", False):
+            return
+        self._stk_updating = True
+        try:
+            self.process(bpy.context, None, None)
+            self.update_value_node(bpy.context)
+        finally:
+            self._stk_updating = False

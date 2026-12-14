@@ -33,4 +33,4 @@ class STK_cli(node):
         return self.s_output
 
     def update(self):
-        self.process(bpy.context, None, None)
+        super().update()

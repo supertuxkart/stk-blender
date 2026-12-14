@@ -38,4 +38,4 @@ class STK_direct_run(node):
         return self.s_output
 
     def update(self):
-        self.process(bpy.context, None, None)
+        super().update()

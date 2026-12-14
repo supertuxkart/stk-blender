@@ -38,4 +38,4 @@ class STK_demo(node):
 
 
     def update(self):
-        self.process(bpy.context, None, None)
+        super().update()

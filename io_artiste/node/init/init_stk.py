@@ -127,7 +127,7 @@ class STK_initial(node):
         return self.s_output
 
     def update(self):
-        self.process(bpy.context, None, None)
+        super().update()
 
 
 class STK_Pick_Executable_Operator(bpy.types.Operator):

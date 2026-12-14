@@ -42,6 +42,20 @@ class STK_graphic(node):
         default="none",
         update=lambda self, context: self.update()
     )
+    lod: bpy.props.EnumProperty(
+        name="LOD",
+        description="Level of Detail",
+        items=[
+            ("very low", "Very Low", "", "", 0),
+            ("low", "Low", "", "", 1),
+            ("medium", "Medium", "", "", 2),
+            ("high", "High", "", "", 3),
+            ("very high", "Very High", "", "", 4),
+            ("ultra high", "Ultra High", "", "", 5)
+        ],
+        default="very low",
+        update=lambda self, context: self.update()
+    )
     glow: bpy.props.BoolProperty(name="Glow", description="Enable glow effect", default=False, update=lambda self, context: self.update())
     bloom: bpy.props.BoolProperty(name="Bloom", description="Enable bloom effect", default=False, update=lambda self, context: self.update())
     light_shafts: bpy.props.BoolProperty(name="Light Shafts", description="Enable light shafts (God rays)", default=False, update=lambda self, context: self.update())
@@ -56,8 +70,7 @@ class STK_graphic(node):
     ssr: bpy.props.BoolProperty(name="SSR", description="Enable screen space reflections", default=False, update=lambda self, context: self.update())
     dynamic_lights: bpy.props.BoolProperty(name="Dynamic Lights", description="Enable advanced pipeline", default=False, update=lambda self, context: self.update())
     animation_kart: bpy.props.BoolProperty(name="Anim Characters", description="Enable animated characters", default=False, update=lambda self, context: self.update())
-    tex_compression: bpy.props.BoolProperty(name="Compression Texture", description="Enable texture compression", default=False, update=lambda self, context: self.update())
-    lod: bpy.props.IntProperty(name="LOD", description="Level of Detail", default=0, min=0, max=5, update=lambda self, context: self.update())
+    tex_compression: bpy.props.BoolProperty(name="Texture Compression", description="Enable texture compression", default=False, update=lambda self, context: self.update())
     render_resolution: bpy.props.IntProperty(name="Render Resolution", description="Sets the render resolution as a percentage of the base resolution", min=30, max=200, default=100, update=lambda self, context: self.update())
 
     render_drivers: bpy.props.EnumProperty(
@@ -105,7 +118,7 @@ class STK_graphic(node):
             block.row().prop(self, "particles")
             block.row().prop(self, "animation_kart")
             block.row().prop(self, "tex_compression")
-            block.row().prop(self, "lod")
+            block.row().prop(self, "lod", expand=True)
             block.row().prop(self, "shadow", expand=True)
         layout.prop(self, "render_drivers", expand=True)
 
@@ -156,7 +169,12 @@ class STK_graphic(node):
                 
                 if self.particles: self.s_output += " --enable-particles"
                 else: self.s_output += " --disable-particles"
-                self.s_output += f" --geometry-level={self.lod}"
+                if self.lod == "very low": self.s_output += f" --geometry-level=0"
+                elif self.lod == "low": self.s_output += f" --geometry-level=1"
+                elif self.lod == "medium": self.s_output += f" --geometry-level=2"
+                elif self.lod == "high": self.s_output += f" --geometry-level=3"
+                elif self.lod == "very high": self.s_output += f" --geometry-level=4"
+                elif self.lod == "ultra high": self.s_output += f" --geometry-level=5"
                 if self.animation_kart: self.s_output += " --enable-animated-characters"
                 else: self.s_output += " --disable-animated-characters"
                 if self.tex_compression: self.s_output += " --enable-texture-compression"
@@ -171,4 +189,4 @@ class STK_graphic(node):
 
 
     def update(self):
-        self.process(bpy.context, None, None)
+        super().update()
