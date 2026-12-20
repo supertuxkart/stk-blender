@@ -8,12 +8,35 @@ class STKeditor(bpy.types.NodeTree):
 
     # update data all node in editor
     def update_node_value(self):
-        for node in self.nodes:
-            try:
-                node.update()
-            except Exception as e:
-                print(f"[STKeditor] update failed on {node.name}: {e}")
-
+        nodes = list(self.nodes)
+        processed = set()
+        for _ in range(len(nodes)):
+            progressed = False
+            for node in nodes:
+                if node.name in processed:
+                    continue
+                ready = True
+                for input in node.inputs:
+                    if input.is_linked and input.links:
+                        source = input.links[0].from_node
+                        if source.name not in processed:
+                            ready = False
+                            break
+                if ready:
+                    try:
+                        node.process(bpy.context, None, None)
+                    except Exception as e:
+                        print(f"[STKeditor] update failed on {node.name}: {e}")
+                    processed.add(node.name)
+                    progressed = True
+            if not progressed:
+                for node in nodes:
+                    if node.name not in processed:
+                        try:
+                            node.process(bpy.context, None, None)
+                        except Exception as e:
+                            print(f"[STKeditor] update failed on {node.name}: {e}")
+                break
 
         for area in bpy.context.screen.areas:
             if area.type == 'NODE_EDITOR':

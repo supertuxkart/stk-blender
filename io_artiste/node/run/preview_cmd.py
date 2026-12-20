@@ -50,4 +50,4 @@ class STK_preview_cmd(node):
 
     def update(self):
         """Called when the node needs to be updated"""
-        self.process(bpy.context, None, None)
+        super().update()

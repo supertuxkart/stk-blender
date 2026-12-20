@@ -40,7 +40,7 @@ class STK_run(node):
         return self.s_input
 
     def update(self):
-        self.process(bpy.context, None, None)
+        super().update()
 
 
 class STK_OT_RunStk(bpy.types.Operator):
