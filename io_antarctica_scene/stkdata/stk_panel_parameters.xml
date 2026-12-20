@@ -136,6 +136,7 @@
     <EnumProp id="karttype" name="Type" default="medium" doc="SuperTuxKart Kart Type">
         <EnumChoice id="light" label="Light" />
         <EnumChoice id="medium" label="Medium" />
+        <EnumChoice id="medium-h" label="Medium-H" />
         <EnumChoice id="heavy" label="Heavy" />
     </EnumProp>
     
