@@ -347,12 +347,14 @@
         <EnumChoice id="banana" label="Banana" doc="A banana object that needs to be avoided (apply to an Empty)">
             <BoolProp id="dropitem" name="Drop to ground" default="true" doc="If checked, the item will be snapped to the ground"/>
             <BoolProp id="ctf_only" name="CTF only" default="false" doc="If checked, the item will be shown only in CTF mode"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this banana conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
         
         <!-- Item (gift box) -->
         <EnumChoice id="item" label="Item (Gift Box)" doc="A gift box containing a random collectible (apply to an Empty)">
             <BoolProp id="dropitem" name="Drop to ground" default="true" doc="If checked, the item will be snapped to the ground"/>
             <BoolProp id="ctf_only" name="CTF only" default="false" doc="If checked, the item will be shown only in CTF mode"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this gift box conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
         
         <!-- Easter egg -->
@@ -366,16 +368,19 @@
         <EnumChoice id="nitro_big" label="Nitro (big)" doc="A big nitro collectible (apply to an Empty)">
             <BoolProp id="dropitem" name="Drop to ground" default="true" doc="If checked, the item will be snapped to the ground"/>
             <BoolProp id="ctf_only" name="CTF only" default="false" doc="If checked, the item will be shown only in CTF mode"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this nitro conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
         
         <EnumChoice id="nitro_small" label="Nitro (small)" doc="A small nitro collectible (apply to an Empty)">
             <BoolProp id="dropitem" name="Drop to ground" default="true" doc="If checked, the item will be snapped to the ground"/>
             <BoolProp id="ctf_only" name="CTF only" default="false" doc="If checked, the item will be shown only in CTF mode"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this nitro conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
 
         <EnumChoice id="nitro_air" label="Nitro (air)" doc="A winged medium nitro collectible (apply to an Empty)">
             <BoolProp id="dropitem" name="Drop to ground" default="false" doc="If checked, the item will be snapped to the ground"/>
             <BoolProp id="ctf_only" name="CTF only" default="false" doc="If checked, the item will be shown only in CTF mode"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this nitro conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
 
         <EnumChoice id="red_flag" label="Red flag position" doc="Default position for red flag">
@@ -424,6 +429,7 @@
                 <FloatProp id="end" name="End" default="15.0" min="0.0" max="200.0"
                            doc="Distance from the camera at which the billboard is fully visible"/>
             </BoolProp>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this billboard conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
         
         <!-- Particle emitter -->
@@ -431,6 +437,7 @@
             <StringProp id="kind" name="Particle File" default="smoke.xml" />
             <IntProp id="clip_distance" name="Clip Distance" default="0" doc="If non-zero, the camera distance at which particles are hidden (for performance reasons)"/>
             <BoolProp id="auto_emit" name="Enable emission" default="true" doc="Whether the emitter will automatically start emitting (if initially disabled, can be started with scripting)"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this particle emitter conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
         
         <!-- SFX Emitter -->
@@ -448,6 +455,7 @@
                            doc="Distance at which the sound starts playing when approaching"/>
             </BoolProp>
             <StringProp id="sfx_conditions" name="Sound conditions" default="" doc="For internal use only by STK developers"/>
+            <StringProp id="if" name="Visible if..." default="" doc="Make this sfx emitter conditionally visible based on a scripting function returning bool"/>
         </EnumChoice>
         
         
